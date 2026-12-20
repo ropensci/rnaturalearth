@@ -22,6 +22,9 @@ Useful links:
 
 Authors:
 
+- Philippe Massicotte <pmassicotte@hotmail.com>
+  ([ORCID](https://orcid.org/0000-0002-5919-4116))
+
 - Andy South <southandy@gmail.com>
 
 Other contributors:

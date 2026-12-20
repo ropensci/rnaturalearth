@@ -31,9 +31,17 @@ or \`SpatVector\` (from \`terra\`).
 Note that the filename of the requested object will be returned if
 \`load = FALSE\`.
 
-If the data is to be loaded into memory (\`load = TRUE\`), the download
-will be handled using the GDAL virtual file system, allowing direct
-access to the data without writing it to disk.
+\*\*Caching behavior:\*\* When \`load = TRUE\` and \`destdir\` is set to
+a persistent directory (not \`tempdir()\`), the function will check if
+the file already exists locally. If it does, it will load from the
+cached file instead of re-downloading. If the file doesn't exist, it
+will download from Natural Earth, save a copy to \`destdir\`, and then
+load it into R. This allows you to use the same code whether it's the
+first download or a subsequent load, avoiding redundant downloads.
+
+If \`load = TRUE\` and \`destdir = tempdir()\` (the default), the
+download will be handled using the GDAL virtual file system, allowing
+direct access to the data without writing it to disk.
 
 ## See also
 
