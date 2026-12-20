@@ -56,4 +56,4 @@ Suggests:
     tmap
 Config/Needs/website: ropensci/rnaturalearthhires
 VignetteBuilder: knitr
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.1

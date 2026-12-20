@@ -25,6 +25,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Philippe Massicotte \email{pmassicotte@hotmail.com} (\href{https://orcid.org/0000-0002-5919-4116}{ORCID})
   \item Andy South \email{southandy@gmail.com}
 }
 
