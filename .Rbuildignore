@@ -8,6 +8,12 @@
 ^revdep-check\.sh$
 ^revdep-monitor\.sh$
 
+# Linter config
+^jarl\.toml$
+
+# Local R library
+^\.r-libs$
+
 # Git
 ^\.git$
 ^\.github$
@@ -16,7 +22,6 @@
 # Development files
 ^\.Rproj\.user$
 ^.*\.Rproj$
-^\.lintr\.R$
 
 # Documentation build artifacts (if using pkgdown)
 ^_pkgdown\.yml$

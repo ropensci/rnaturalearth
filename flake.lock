@@ -1,50 +1,18 @@
 {
   "nodes": {
-    "arf": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1783129761,
-        "narHash": "sha256-CceBGYa24VsJBG7Aza8EcDJe0DoI4+mCXQiZ+HLF4A4=",
-        "owner": "eitsupi",
-        "repo": "arf",
-        "rev": "084817d5587ca8b63419c615fdb560212dea9a0e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eitsupi",
-        "repo": "arf",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1783224372,
-        "narHash": "sha256-8i/87eeoqiGE4yOTjwSA3Eh/ziJRQEmd/unYU+K27sk=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d407951447dcd00442e97087bf374aad70c04cea",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "rNvim": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1783264911,
-        "narHash": "sha256-FywUL3mV2+kfu+rO6uUFyUv80EflbdgSkYuSnW965UE=",
-        "owner": "R-nvim",
-        "repo": "R.nvim",
-        "rev": "c56ebe0f8445e251673981c40ac2d74659ecd6ed",
-        "type": "github"
-      },
-      "original": {
-        "owner": "R-nvim",
-        "repo": "R.nvim",
         "type": "github"
       }
     },
@@ -82,9 +50,7 @@
     },
     "root": {
       "inputs": {
-        "arf": "arf",
         "nixpkgs": "nixpkgs",
-        "rNvim": "rNvim",
         "rnaturalearthdata": "rnaturalearthdata",
         "rnaturalearthhires": "rnaturalearthhires"
       }

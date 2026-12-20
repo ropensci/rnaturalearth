@@ -3,17 +3,7 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  # Track arf on main; run `nix flake update arf` (or `nix flake update`) to upgrade
-  inputs.arf = {
-    url = "github:eitsupi/arf";
-    flake = false;
-  };
-
-  inputs.rNvim = {
-    url = "github:R-nvim/R.nvim";
-    flake = false;
-  };
-
+  # Data packages from GitHub (not on CRAN)
   inputs.rnaturalearthdata = {
     url = "github:ropensci/rnaturalearthdata";
     flake = false;
@@ -27,7 +17,6 @@
   outputs =
     { self, ... }@inputs:
     let
-      lib = inputs.nixpkgs.lib;
       supportedSystems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -49,84 +38,6 @@
     in
     {
       overlays.default = final: prev: rec {
-        # Build arf (modern Rust-based R console) from the flake input.
-        # To upgrade: run `nix flake update arf` (or `nix flake update`).
-        # outputHashes only needs updating if arf changes its crossterm git pin.
-        arf = final.rustPlatform.buildRustPackage {
-          pname = "arf";
-          version = inputs.arf.shortRev or "unstable";
-
-          src = inputs.arf;
-
-          cargoLock = {
-            lockFile = "${inputs.arf}/Cargo.lock";
-            outputHashes = {
-              "crossterm-0.29.0" = "sha256-G57NGBvfZtedKQjwQMoxz1JSVH8LAPlCBeSv+DE8HiM=";
-            };
-          };
-
-          # Two cd/tilde tests fail in the Nix sandbox (no $HOME), skip them
-          doCheck = false;
-
-          buildInputs = with final; lib.optionals stdenv.isDarwin [ darwin.apple_sdk.frameworks.Security ];
-          nativeBuildInputs = with final; [ pkg-config ];
-
-          meta = {
-            description = "A modern Rust-based R console with fuzzy history, tree-sitter highlighting, and vi/emacs modes";
-            homepage = "https://github.com/eitsupi/arf";
-            license = lib.licenses.mit;
-            mainProgram = "arf";
-          };
-        };
-
-        # ==============================================================================
-        # SPECIAL PACKAGES (built from GitHub sources)
-        # ==============================================================================
-
-        # Build nvimcom manually from R.nvim source
-        nvimcom = final.rPackages.buildRPackage {
-          name = "nvimcom";
-          src = inputs.rNvim;
-          sourceRoot = "source/nvimcom";
-
-          buildInputs = with final; [
-            R
-            gcc
-            gnumake
-            qpdf
-          ];
-
-          meta = {
-            description = "R.nvim communication package";
-            homepage = "https://github.com/R-nvim/R.nvim";
-            maintainers = [ ];
-          };
-        };
-
-        # Build rnaturalearthdata from GitHub
-        rnaturalearthdata = final.rPackages.buildRPackage {
-          name = "rnaturalearthdata";
-          src = inputs.rnaturalearthdata;
-
-          meta = {
-            description = "World Vector Map Data from Natural Earth";
-            homepage = "https://github.com/ropensci/rnaturalearthdata";
-            maintainers = [ ];
-          };
-        };
-
-        # Build rnaturalearthhires from GitHub
-        rnaturalearthhires = final.rPackages.buildRPackage {
-          name = "rnaturalearthhires";
-          src = inputs.rnaturalearthhires;
-
-          meta = {
-            description = "High Resolution World Vector Map Data from Natural Earth";
-            homepage = "https://github.com/ropensci/rnaturalearthhires";
-            maintainers = [ ];
-          };
-        };
-
         # ==============================================================================
         # YOUR PACKAGE'S DEPENDENCIES (from DESCRIPTION Imports:)
         # ==============================================================================
@@ -138,20 +49,25 @@
           terra
         ];
 
-        # Data packages from GitHub (not on CRAN)
+        # ==============================================================================
+        # GITHUB PACKAGES (not on CRAN)
+        # ==============================================================================
+        rnaturalearthdata = final.rPackages.buildRPackage {
+          pname = "rnaturalearthdata";
+          version = inputs.rnaturalearthdata.shortRev or "unstable";
+          src = inputs.rnaturalearthdata;
+        };
+
+        rnaturalearthhires = final.rPackages.buildRPackage {
+          pname = "rnaturalearthhires";
+          version = inputs.rnaturalearthhires.shortRev or "unstable";
+          src = inputs.rnaturalearthhires;
+        };
+
         githubDeps = [
           rnaturalearthdata
           rnaturalearthhires
         ];
-
-        # ==============================================================================
-        # BUILD YOUR PACKAGE
-        # ==============================================================================
-        rnaturalearth = final.rPackages.buildRPackage {
-          name = "rnaturalearth";
-          src = ./.;
-          propagatedBuildInputs = runtimeDeps ++ githubDeps;
-        };
 
         # ==============================================================================
         # DEVELOPMENT PACKAGES
@@ -164,21 +80,26 @@
           usethis
           pkgdown
           rcmdcheck
-          pak
           urlchecker
+          pak
 
           # IDE support (R.nvim / LSP)
-          languageserver
-          nvimcom
+          # nvimcom is installed by R.nvim itself into $R_LIBS_USER (.r-libs)
           httpgd
-          lintr
-          cyclocomp
+          data_table # view_df save_fun uses data.table::fwrite
 
-          # Useful packages for development/testing
+          # Vignettes
+          knitr
+          rmarkdown
+
+          # Suggests: used in examples, vignettes and tests
           dplyr
           ggplot2
           ggrepel
+          lifecycle
           pbapply
+          purrr
+          rlang
           tmap
           tibble
           fs
@@ -191,6 +112,11 @@
         # WRAP R WITH ALL PACKAGES
         # ==============================================================================
         wrappedR = final.rWrapper.override { packages = rPackageList; };
+
+        # arf (modern Rust-based R console, from nixpkgs) wrapped with the same
+        # R packages as wrappedR. Named separately: overriding `arf` itself
+        # would make arfWrapper wrap itself (infinite recursion).
+        wrappedArf = final.arfWrapper.override { packages = rPackageList; };
       };
 
       devShells = forEachSupportedSystem (
@@ -199,7 +125,7 @@
           default = pkgs.mkShell {
             packages = with pkgs; [
               wrappedR # R with packages for LSP
-              arf # modern Rust-based R console
+              wrappedArf # arf with the same R packages as wrappedR
               jarl # fast R linter (from nixpkgs)
               qpdf # PDF compression checks
 
